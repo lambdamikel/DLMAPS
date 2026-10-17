@@ -1,6 +1,8 @@
 # DLMAPS
 DLMAPS = Description Logic Maps: Ontology-Based Spatial Queries to Digital City Maps
 
+#### Project Page: [www.michael-wessel.info/thesis.html](https://www.michael-wessel.info/thesis.html#dlmaps-description-logic-maps)
+
 ## About
 
 Another piece of Common Lisp & CLIM (Common Lisp Interface Manager)
