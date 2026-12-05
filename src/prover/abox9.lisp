@@ -734,6 +734,11 @@
   (incf (abox-version abox))
   (reset-cached-sat-result abox)
   (setf (slot-value abox 'prepared-p) nil)
+  ;; A changed ABox must be prepared for retrieval again.  Without this,
+  ;; PREPARE-ABOX-FOR-QUERYING-AND-SAT-P saw READY-FOR-RETRIEVAL still set,
+  ;; skipped the preparation, and the next retrieval failed with "ABox ... is
+  ;; not prepared!" (DLMAPS: Close Roles after a query).
+  (setf (slot-value abox 'ready-for-retrieval) nil)
 
   abox)
 
