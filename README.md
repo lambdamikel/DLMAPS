@@ -242,3 +242,54 @@ queries that use an `(all ...)` quantifier will require that you
 "close the roles" first - this can be done right after the SQD map was
 loaded, using the menu item "Close Roles" from the "Map Viewer"
 menu. Enjoy!
+
+## Running on a Symbolics Lisp Machine
+
+Since December 2026, DLMAPS also runs on Genera 8.3 with CLIM 2.0, on the
+[Symbolics XL1200 core](https://github.com/MiSTer-devel/Symbolics-XL1200_MiSTer)
+for the MiSTer FPGA: the map viewer, the result inspector, the ontology browser,
+and the queries. [GENERA.md](GENERA.md) has the porting notes and the results of
+each query.
+
+![The va4 map in the Map Viewer on Genera](pics/genera-va4.png)
+
+![The twelve answers of q6 in the Result Inspector](pics/genera-q6.png)
+
+![An answer of q7, the stream that flows from a residential area into a pond in a park](pics/genera-q7.png)
+
+![q16, the same question as q7 with the geometric predicates touches, crosses and contains](pics/genera-q16.png)
+
+![The geographic TBox in the DAG browser](pics/genera-ontology.png)
+
+To install and run it:
+
+1. Copy the sources to the machine over FTP, from a Unix computer:
+   `src/genera-upload.sh ADDRESS` puts them in `>lispm>dlmaps>` on the
+   machine's file system (about 220 files, and the maps `small.sqd` and
+   `va4.sqd`). On the MiSTer core, the script stops after 70 FTP connections,
+   because the core crashes at about the 92nd: reboot the machine, log in, and
+   go on as the script says.
+2. If the machine isn't called `XL1200`, or you used another directory, change
+   `*dlmaps-host*` and `*dlmaps-directory*` at the top of
+   `dlmaps-genera-sysdcl.lisp`.
+3. After logging in, type:
+   ```
+   Start GC :Ephemeral Yes :Dynamic No
+   Load File XL1200:>lispm>dlmaps>dlmaps-genera-sysdcl.lisp
+   (fcl-user::load-dlmaps)
+   ```
+   The first time, this compiles all 148 files, which takes several boots
+   (each `(fcl-user::load-dlmaps)` goes on where the last one stopped). After
+   that, loading takes about ten minutes. Press `Function M` first to turn off
+   MORE processing in the Listener, or Space whenever it stops at `**MORE**`.
+4. `(fcl-user::dlmaps-demo)` opens the Map Viewer and the Result Inspector. In
+   the Map Viewer, type `Load SQD Map` and pick `va4`. On the MiSTer core this
+   takes about 50 minutes.
+5. In the Result Inspector's Query Processor, type `q1` to `q19`, one at a
+   time: start a query only when the last one has finished.
+
+Most queries take seconds to minutes. q12 and q17 need more memory than the
+MiSTer core leaves after loading `va4.sqd`. q13, q14, q15, q17 and q19 mix map
+and ABox variables, which needs a hybrid map; the demo's map is a spatial ABox,
+so they don't give the answers they were written for. GENERA.md has the
+details.
