@@ -6,23 +6,38 @@
 ;;; lracer/lracer-sysdcl.lisp, and compiles (when the source is newer) and
 ;;; loads the same files in the same order.
 ;;;
-;;; Copy DLMAPS to XL1200:>lispm>dlmaps> (genera-upload.sh), then in a Lisp
-;;; Listener:
+;;; Put DLMAPS on the machine (the distribution of Symbolics-XL1200-Programs,
+;;; or genera-upload.sh), then in a Lisp Listener:
 ;;;
-;;;   Load File XL1200:>lispm>dlmaps>dlmaps-genera-sysdcl.lisp
+;;;   Load File SYS:CONTRIBUTED;DLMAPS;DLMAPS-GENERA-SYSDCL.LISP
 ;;;   (fcl-user::load-dlmaps)
 ;;;
-;;; Change *DLMAPS-HOST* and *DLMAPS-DIRECTORY* if the machine has another name
-;;; or DLMAPS lives somewhere else.
+;;; (or wherever DLMAPS is, e.g. XL1200:>lispm>dlmaps>).  The loader takes
+;;; DLMAPS's directory from its own.
 
 (in-package cl-user)
-
-(defparameter *dlmaps-host* "XL1200")
 
 ;;; ANSI CL-USER (FUTURE-COMMON-LISP-USER): "CL-USER" in a Listener can mean
 ;;; Genera's older COMMON-LISP-USER.
 (defparameter *dlmaps-package* *package*)
-(defparameter *dlmaps-directory* ">lispm>dlmaps>")
+
+;;; DLMAPS's directory: the one this file is in.  The binaries get the machine's
+;;; type (IBIN on Ivory, VBIN on Open Genera).
+(defparameter *dlmaps-directory*
+  (let ((here (or *load-truename* (error "Load this file with Load File."))))
+    (make-pathname :name nil :type nil :version nil :defaults here)))
+
+;;; The type of the source files, as the file system writes it.
+(defparameter *dlmaps-source-type* (pathname-type *load-truename*))
+
+(defun dlmaps-subdirectory (names &optional wild)
+  "The directory NAMES (strings) below DLMAPS's, with :WILD-INFERIORS when WILD.
+Genera's own case (upper) for the names, which a host's pathnames turn into
+its customary case."
+  (make-pathname :directory (append (pathname-directory *dlmaps-directory*)
+                                    (mapcar #'string-upcase names)
+                                    (when wild '(:wild-inferiors)))
+                 :name nil :type nil :version nil :defaults *dlmaps-directory*))
 
 ;;; The logical hosts that dlmaps-sysdcl.lisp and the code use, each translated
 ;;; to its directory on the machine.
@@ -32,20 +47,20 @@
 ;;; (MAPS:LISPM;SMALL.SQD).  The map host MAPS is flat: any directory of its
 ;;; translates to its one directory.
 
-(defun define-dlmaps-host (host subdirectory &optional flat)
+(defun define-dlmaps-host (host subdirectories &optional flat)
   (fs:set-logical-pathname-host
     host
     :translations
     `((,(concatenate 'string host ":**;*.*.*")
-       ,(concatenate 'string *dlmaps-host* ":" *dlmaps-directory*
-		     subdirectory (if flat "" "**>") "*.*.*")))))
+       ,(namestring (make-pathname :name :wild :type :wild :version :wild
+				   :defaults (dlmaps-subdirectory subdirectories (not flat))))))))
 
 (defparameter *dlmaps-hosts*
-  '(("DLMAPS" "") ("BASE" "")
-    ("NRQL-DEV" "query>") ("NRQL" "query>") ("LRACER" "lracer>")
-    ("DL-TEST" "prover>dl-benchmark-suite>") ("MAPS" "maps>" :flat)
+  '(("DLMAPS" ()) ("BASE" ())
+    ("NRQL-DEV" ("query")) ("NRQL" ("query")) ("LRACER" ("lracer"))
+    ("DL-TEST" ("prover" "dl-benchmark-suite")) ("MAPS" ("maps") :flat)
     ;; prover;midelora-lubm's LUBM data and benchmark results (not copied).
-    ("DISS" "prover>diss>")))
+    ("DISS" ("prover" "diss"))))
 
 (dolist (host *dlmaps-hosts*)
   (apply #'define-dlmaps-host host))
@@ -62,9 +77,22 @@ is the top directory (demo.lisp)."
 	       (> (length rest) 5)
 	       (string-equal "code;" rest :end2 5))
       (setq rest (subseq rest 5)))
-    (fs:parse-pathname
-      (concatenate 'string *dlmaps-host* ":" *dlmaps-directory* (second host)
-		   (substitute #\> #\; rest)))))
+    (let* ((parts (loop for start = 0 then (1+ end)
+			for end = (position #\; rest :start start)
+			collect (subseq rest start end)
+			while end))
+	   (file (car (last parts)))
+	   (dot (position #\. file :from-end t))
+	   (type (and dot (subseq file (1+ dot)))))
+      (make-pathname :directory (pathname-directory
+				  (dlmaps-subdirectory (append (second host) (butlast parts))))
+		     :name (string-upcase (if dot (subseq file 0 dot) file))
+		     ;; .lisp: the type as the file system writes it
+		     :type (if (and type (not (string-equal type "lisp")))
+			       (string-upcase type)
+			       *dlmaps-source-type*)
+		     :version :newest
+		     :defaults *dlmaps-directory*))))
 
 ;;; Many generic functions of MiDeLoRa, DLMAPS's prover, have methods with &KEY
 ;;; and methods with &REST but no &KEY, e.g. REGISTER-CHOICE-POINTS on a list,
@@ -220,7 +248,7 @@ with (\"dlmaps:map-viewer;interface\")."
 	  for i from from below (or to most-positive-fixnum)
 	  unless (some #'(lambda (part) (search part name :test #'char-equal)) skip)
 	  do (let* ((source (dlmaps-physical (concatenate 'string name ".lisp")))
-		    (binary (make-pathname :type "IBIN" :version :newest :defaults source)))
+		    (binary (compile-file-pathname source)))
 	       (format t "~&;;; ~D ~A~%" i name)
 	       (when (or recompile
 			 (not (probe-file binary))

@@ -104,7 +104,9 @@ and compiles and loads the same 148 files in the same order, with
 additions:
 
 - More logical hosts: `DLMAPS`, `BASE`, `NRQL-DEV`, `NRQL`, `LRACER`, `DL-TEST`,
-  `MAPS` and `DISS`, each translated to its directory below `>lispm>dlmaps>`.
+  `MAPS` and `DISS`, each translated to its directory below DLMAPS's (the
+  loader's own: `>lispm>dlmaps>` after `genera-upload.sh`,
+  `SYS:CONTRIBUTED;DLMAPS;` after restoring the distribution).
   `MAPS` is flat (any directory of it is the one `maps>` directory), and
   `DLMAPS:CODE;` is the top directory, as in `dlmaps-sysdcl.lisp`.
 - `prover/midelora-lubm.lisp` set the translations of `DISS` to a directory of

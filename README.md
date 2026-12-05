@@ -263,29 +263,32 @@ each query.
 
 To install and run it:
 
-1. Copy the sources to the machine over FTP, from a Unix computer:
-   `src/genera-upload.sh ADDRESS` puts them in `>lispm>dlmaps>` on the
-   machine's file system (about 220 files, and the maps `small.sqd` and
+1. Put DLMAPS on the machine. Either restore its distribution from
+   [Symbolics-XL1200-Programs](https://github.com/lambdamikel/Symbolics-XL1200-Programs),
+   which puts the sources, the compiled files and the maps in
+   `SYS:CONTRIBUTED;DLMAPS;`, or copy the sources over FTP, from a Unix
+   computer: `src/genera-upload.sh ADDRESS` puts them in `>lispm>dlmaps>` on
+   the machine's file system (about 220 files, and the maps `small.sqd` and
    `va4.sqd`). On the MiSTer core, the script stops after 70 FTP connections,
    because the core crashes at about the 92nd: reboot the machine, log in, and
-   go on as the script says.
-2. If the machine isn't called `XL1200`, or you used another directory, change
-   `*dlmaps-host*` and `*dlmaps-directory*` at the top of
-   `dlmaps-genera-sysdcl.lisp`.
-3. After logging in, type:
+   go on as the script says. The loader takes DLMAPS's directory from its own,
+   so DLMAPS can be anywhere.
+2. After logging in, type:
    ```
    Start GC :Ephemeral Yes :Dynamic No
-   Load File XL1200:>lispm>dlmaps>dlmaps-genera-sysdcl.lisp
+   Load File SYS:CONTRIBUTED;DLMAPS;DLMAPS-GENERA-SYSDCL.LISP
    (fcl-user::load-dlmaps)
    ```
-   The first time, this compiles all 148 files, which takes several boots
-   (each `(fcl-user::load-dlmaps)` goes on where the last one stopped). After
-   that, loading takes about ten minutes. Press `Function M` first to turn off
-   MORE processing in the Listener, or Space whenever it stops at `**MORE**`.
-4. `(fcl-user::dlmaps-demo)` opens the Map Viewer and the Result Inspector. In
+   (or `Load File XL1200:>lispm>dlmaps>dlmaps-genera-sysdcl.lisp` after
+   `genera-upload.sh`). Loading takes about ten minutes. After
+   `genera-upload.sh`, the first time compiles all 148 files, which takes
+   several boots (each `(fcl-user::load-dlmaps)` goes on where the last one
+   stopped). Press `Function M` first to turn off MORE processing in the
+   Listener, or Space whenever it stops at `**MORE**`.
+3. `(fcl-user::dlmaps-demo)` opens the Map Viewer and the Result Inspector. In
    the Map Viewer, type `Load SQD Map` and pick `va4`. On the MiSTer core this
    takes about 50 minutes.
-5. In the Result Inspector's Query Processor, type `q1` to `q19`, one at a
+4. In the Result Inspector's Query Processor, type `q1` to `q19`, one at a
    time: start a query only when the last one has finished.
 
 Most queries take seconds to minutes. q12 and q17 need more memory than the
