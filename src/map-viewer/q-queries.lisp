@@ -206,6 +206,7 @@ sowie einen Teich (oder See) enthalten.")))
 
 (defun q19 ()
   (let ((q '(and (?*wohngebiet wohngebiet)
+                 (?*u-bahn-station u-bahn-station)
                  (?u-bahn-station ?wohngebiet (:inside-epsilon 100))))
         (v '(?*wohngebiet ?u-bahn-station)))
     (inspector-answer-query q v 
