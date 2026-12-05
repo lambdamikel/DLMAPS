@@ -94,6 +94,31 @@
           (return nil))))))
   
 
+#+:genera
+(defun file-selector (title directory pattern &key save)
+  ;; Genera has no file dialog: choose one of the files of type PATTERN in
+  ;; DIRECTORY (a logical one, such as "maps:") from a menu, or, to save, type
+  ;; a name.  Returns a namestring, as on Allegro and LispWorks (the map
+  ;; loaders INTERN it).
+  (let ((wild (concatenate 'string directory "*." pattern)))
+    (if save
+        (let ((name (accept 'string :prompt (format nil "~A, file name" title))))
+          (when (plusp (length name))
+            (namestring
+             (merge-pathnames (concatenate 'string name "." pattern)
+                              (translate-logical-pathname wild)))))
+      (let ((files (directory wild)))
+        (if files
+            (menu-choose (mapcar #'(lambda (file)
+                                     (list (string-downcase (pathname-name file))
+                                           :value (namestring file)))
+                                 files)
+                         :label title)
+          (progn
+            (notify-user *application-frame*
+                         (format nil "There are no .~A files in ~A" pattern directory))
+            nil))))))
+
 #+:mcl
 (defmacro mcl-pane (&body body)
   `(outlining ()
@@ -183,4 +208,5 @@
 
 #-:lispworks
 (defmacro with-correct-clipping ((stream) &body body)
-  body)
+  (declare (ignore stream))
+  `(progn ,@body))

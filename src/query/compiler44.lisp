@@ -461,6 +461,11 @@
       (symbol-name ind)
     (name ind)))
 
+;;; COUNTER was named twice in the WITH-SLOTS below.  Allegro and LispWorks
+;;; accept that.  Genera's compiler warns ("The name COUNTER was used twice in
+;;; the same SYMBOL-MACROLET form"), and the compiled closure then didn't set
+;;; BINDINGS-FOUND-P and registered no bindings: no query had any answers.
+
 (defmethod query-fn ((query null))
   #'(lambda ()
       (with-slots (result-bindings
@@ -470,7 +475,6 @@
                    counter how-many
                    abort-search-p 
                    answer-pattern 
-                   counter 
                    bindings-found-p) *running-query*
 
         (setf bindings-found-p t) ;;; wichtig fuer Queries ohne Answer-Pattern! -> Antwort "t"

@@ -1,4 +1,4 @@
-;;; -*- Mode: Lisp; Package: CL-USER -*-
+;;; -*- Mode: Lisp; Syntax: ANSI-Common-Lisp; Package: CL-USER -*-
 ;;;
 ;;; ****************************************************************
 ;;; PostScript DAG Grapher *****************************************

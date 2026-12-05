@@ -146,6 +146,18 @@ If there is no such element, return the fill pointer of HEAP's array A."
                         (declare (ignorable h))
                         (eq x item))))
 
+;;; Genera's VECTOR-POP stores NIL into the element it pops, so that the GC can
+;;; free what was there; Allegro's leaves the element.  LOOP-OVER-HEAP-ITEMS
+;;; fixes its last index when it starts, and the provers remove items while
+;;; they loop (ABOX-ACTIVE-NODES-ITERATOR), so on Genera they then got NIL ("No
+;;; applicable method for CLUSTER-NODES with arguments (NIL)").  Pop as
+;;; Allegro does.
+
+#+:genera
+(defun heap-vector-pop (a)
+  (decf (fill-pointer a))
+  (aref a (fill-pointer a)))
+
 (defun heap-remove (heap &optional (fn #'(lambda (h x) 
 					   (declare (ignorable h x))
 					   t)))
@@ -159,7 +171,7 @@ an error if the heap is already empty.  (Should that be an error?)"
 	(i (heap-find-idx heap fn)))
     (cond ((< i (fill-pointer a));; We found an element to remove.
 	   (let ((x (aref a i))
-		 (last-object (vector-pop a)))
+		 (last-object #-:genera (vector-pop a) #+:genera (heap-vector-pop a)))
 	     (setf (aref a (percolate-down heap i last-object)) last-object)
 	     x))
 	  (t nil)))));; Nothing to remove

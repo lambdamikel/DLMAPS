@@ -22,6 +22,10 @@
 		    (+ res (expt 2 (- count))))))))
 
 
+;;; Genera reads a token with letters, such as C8B0, as a symbol even when
+;;; *READ-BASE* is 16, unless SI:*READ-EXTENDED-IBASE-UNSIGNED-NUMBER* is T
+;;; (its default is :SINGLE).
+
 (defun read-hex (string)  
   (when (> (length string) 2)
     (let ((afterpoint-digits 
@@ -43,7 +47,7 @@
         
         (let* ((beforepoint
 	        (if (not (zerop beforepoint-digits))
-		  (let ((*read-base* 16))
+		  (let ((*read-base* 16) #+:genera (si:*read-extended-ibase-unsigned-number* t))
 		    (read-from-string
 		     (subseq string 3 
 			     (+ 3 beforepoint-digits))))
@@ -52,7 +56,7 @@
 	       (afterpoint
 	        (if (not (zerop afterpoint-digits))
 		  (num-to-bin 
-		   (let ((*read-base* 16))
+		   (let ((*read-base* 16) #+:genera (si:*read-extended-ibase-unsigned-number* t))
 		     (read-from-string
 		      (subseq string 
 			      (+ 3 beforepoint-digits) 

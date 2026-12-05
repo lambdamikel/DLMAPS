@@ -594,6 +594,39 @@
       all)))
 
 
+;;; On Genera the body must not sit inside the recursive local function DO-IT:
+;;; SIMPLE-AT-MOST-MERGING puts the rest of a prover into it, the compiler
+;;; splits that body to fit Ivory's 96-word stack frame, and then fails to find
+;;; DO-IT's function cell from the split-off code ("COMPILER:FUNCTION-QUICK-P
+;;; was applied to ... External Function").  So collect the subsets first, in
+;;; the same order, and run the body in a loop without a local function or a
+;;; block.
+
+#+:genera
+(defun subsets-of-cardinality (set card)
+  (let ((subsets nil))
+    (labels ((do-it (remset n akku)
+               (if (zerop n)
+                   (push akku subsets)
+                 (loop as tail on remset
+                       as i = (first tail) do
+                       (do-it (rest tail) (1- n) (cons i akku))))))
+      (do-it set card nil))
+    (nreverse subsets)))
+
+#+:genera
+(defmacro loop-over-subsets-of-cardinality ((subset set card) &body body)
+  (let ((subsets (gensym))
+        (next (gensym)))
+    `(let ((,subsets (subsets-of-cardinality ,set ,card)))
+       (tagbody
+        ,next
+          (when ,subsets
+            (let ((,subset (pop ,subsets)))
+              ,@body)
+            (go ,next))))))
+
+#-:genera
 (defmacro loop-over-subsets-of-cardinality ((subset set card) &body body)
   (let ((n (gensym))
         (akku (gensym))

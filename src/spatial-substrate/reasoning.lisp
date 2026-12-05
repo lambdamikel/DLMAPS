@@ -2,7 +2,7 @@
 
 (in-package spatial-substrate)
 
-(defconstant +secret+ (intern (format nil "~A" (gensym "TEMP")) :cl-user))
+(#+genera defparameter #-genera defconstant +secret+ (intern (format nil "~A" (gensym "TEMP")) :cl-user))
 
 ;;;
 ;;;

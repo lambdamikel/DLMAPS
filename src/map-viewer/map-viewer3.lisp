@@ -10,7 +10,7 @@
 
 (defvar *kind-of-map* 'midelora-explicit-relations-map)
 
-#+(or mcl lispworks)
+#+(or mcl lispworks genera)
 (defmacro outl (&body body)
   `(spacing (:thickness 2)
      (outlining (:thickness 2)
@@ -31,60 +31,60 @@
 
 (defconstant +gravity-field-thickness2+ 5)
 
-(defconstant +info-text-style+
+(#+genera defparameter #-genera defconstant +info-text-style+
   (make-text-style :serif :roman :small))
 
 (defconstant +text-height+ 10)
 
-(defconstant +command-listener-text-style+
+(#+genera defparameter #-genera defconstant +command-listener-text-style+
   (make-text-style
    :sans-serif :roman :normal))
 
 
 
-(defconstant +bound-to-text-style+
+(#+genera defparameter #-genera defconstant +bound-to-text-style+
   (parse-text-style '(:sans-serif :bold :LARGE)))
 
-(defconstant +bound-to-text-ink+
+(#+genera defparameter #-genera defconstant +bound-to-text-ink+
   (make-rgb-color 0 0 0))
 
-(defconstant +bound-to-ink+
+(#+genera defparameter #-genera defconstant +bound-to-ink+
   +yellow+)
 
-(defconstant +map-viewer-text-style+
+(#+genera defparameter #-genera defconstant +map-viewer-text-style+
   (make-text-style :sans-serif
                    :roman
                    :normal))
 
 
-(defconstant +non-map-object-color+
+(#+genera defparameter #-genera defconstant +non-map-object-color+
   (make-rgb-color 0.7 0.7 0.7))
 
-(defconstant +non-map-object-bound-to-color+ 
+(#+genera defparameter #-genera defconstant +non-map-object-bound-to-color+ 
   (make-rgb-color 0.8 0.8 0))
 
-(defconstant +marker-color+
+(#+genera defparameter #-genera defconstant +marker-color+
   (make-rgb-color 1.0 1.0 0.0))
 
-(defconstant +text-color+
+(#+genera defparameter #-genera defconstant +text-color+
   (make-rgb-color 0 0 1))
 
-(defconstant +grayed-item-ts+
+(#+genera defparameter #-genera defconstant +grayed-item-ts+
   (parse-text-style '(:sans-serif nil :small)))
 
-(defconstant +grayed-item-i+ 
+(#+genera defparameter #-genera defconstant +grayed-item-i+ 
   (make-gray-color 0.7))
 
-(defconstant +selected-item-ts+
+(#+genera defparameter #-genera defconstant +selected-item-ts+
   (parse-text-style '(:sans-serif (:bold :italic) :small)))
 
-(defconstant +selected-item-i+ 
+(#+genera defparameter #-genera defconstant +selected-item-i+ 
   (make-gray-color 0.0))
 
-(defconstant +unselected-item-ts+
+(#+genera defparameter #-genera defconstant +unselected-item-ts+
   (parse-text-style '(:sans-serif :bold  :small)))
 
-(defconstant +unselected-item-i+ 
+(#+genera defparameter #-genera defconstant +unselected-item-i+ 
   (make-gray-color 0.4))
 
 ;;;
@@ -264,32 +264,32 @@
 
 (define-command-table file-table
                       :menu (("Install Current Map" :command (com-install-as-current-mapviewer-map))
-                             ("divide1" :divider nil)	                     
+                             (#-genera "divide1" #+genera " " :divider nil)	                     
                              ("Load SQD Map" :command (com-load-sqd-map))
-	                     ("divide2" :divider nil)
+	                     (#-genera "divide2" #+genera "  " :divider nil)
 	                     ("Load Map" :command (com-load-map))
 	                     ("Save Map As" :command (com-save-map-as))
                              ("Save Map" :command (com-save-map))
-                             ("divide3" :divider nil)
+                             (#-genera "divide3" #+genera "   " :divider nil)
                              ("Restart Inspector" :command (com-restart-inspector))
-	                     ("divide4" :divider nil)
+	                     (#-genera "divide4" #+genera "    " :divider nil)
 	                     ("Quit" :command (com-quit))))
 
 
 (define-command-table map-table
                       :menu (("Show Map Infos" :command (com-show-map-infos))
-                             ("divide1" :divider nil)
+                             (#-genera "divide1" #+genera " " :divider nil)
                              ("Redraw Map" :command (com-redraw))                             
                              ("Clear Display" :command (com-clear-display))
 	                     ("Reset Map" :command (com-reset-map))
-	                     ("divide2" :divider nil)
+	                     (#-genera "divide2" #+genera "  " :divider nil)
                              ("Unhighlight" :command (com-unhighlight))
                              ("Invert Highlighted" :command (com-invert-highlighted))
                              ("Highlight in Current Range" :command (com-highlight-objects-in-current-range))
                              ("Highlight Hidden Objects" :command (com-highlight-hidden-objects))
-	                     ("divide3" :divider nil)                                               
+	                     (#-genera "divide3" #+genera "   " :divider nil)                                               
                              ("Delete Highlighted Objects" :command (com-delete-highlighted-objects))                      
-                             ("divide4" :divider nil)                  
+                             (#-genera "divide4" #+genera "    " :divider nil)                  
                              ("Crop Map" :command (com-crop-map))
                              ("Close Roles" :command (com-close-roles))
                              ("Classify Map" :command (com-classify-map))))
@@ -297,7 +297,7 @@
 
 (define-command-table keys-table
                       :menu (("Undo Nothing" :command (com-undo))
-	                     ("divide1" :divider nil)
+	                     (#-genera "divide1" #+genera " " :divider nil)
 	                     ("Lookup Key" :command (com-lookup-os-key))
 	                     ("Select All Keys" :command (com-highlight-all-os-keys))
 	                     ("Unselect All Keys" :command (com-unselect-all-os-keys))))
@@ -337,7 +337,7 @@
 					       "Undo Nothing"
 					       :after :start)))))))
 
-#+:lispworks
+#+(or :lispworks :genera)
 (defun generate-name-for-undo-command ()  
   t)
 
@@ -362,6 +362,15 @@
 (defclass overview-pane
           (application-pane)
   ())
+
+#+genera
+(defun kinds-of-maps ()
+  (reverse
+   (remove-if-not (lambda (x) (search "MIDELORA" x))
+                  (mapcar #'class-name
+                          (clos:class-direct-subclasses
+                           (find-class 'final-class)))
+                  :key #'symbol-name)))
 
 (defclass display-pane
           (application-pane)
@@ -388,7 +397,10 @@
     (selected-os-keys :initform nil))
   
   (:command-table (map-viewer
-		   :inherit-from (file-table map-table keys-table spatial-table)
+		   ;; Genera: the BUTTONS and TYPE panes show their choices as
+		   ;; text, which the commands of ACCEPT-VALUES-PANE make clickable.
+		   :inherit-from (file-table map-table keys-table spatial-table
+				  #+genera accept-values-pane)
 		   :menu (("File" :menu file-table)
 			  ("Map" :menu map-table)
 			  ("Key Control" :menu keys-table)
@@ -396,11 +408,11 @@
 
   (:panes         
    
-   (display (make-pane 'display-pane		       
+   (display (#-genera make-pane #+genera make-clim-stream-pane #+genera :type 'display-pane		       
 		       :scroll-bars nil
 		       :end-of-line-action :allow
 		       :end-of-page-action :allow
-		       :textcursor nil))
+		       #-genera :textcursor #-genera nil))
 
    (button-undo (make-pane 'push-button
 			   :label "Undo"	
@@ -430,17 +442,17 @@
                              :label "Delete"			   
                              :activate-callback 'button-delete))
    
-   (overview (make-pane 'overview-pane			
+   (overview (#-genera make-pane #+genera make-clim-stream-pane #+genera :type 'overview-pane			
 			:scroll-bars nil
 			:end-of-line-action :allow
 			:end-of-page-action :allow
-			:textcursor nil
+			#-genera :textcursor #-genera nil
                         :display-after-commands nil
 			:display-function #'draw-overview))
    
    (infos :application
 	  :label "Map Infos"
-	  :textcursor nil
+	  #-genera :textcursor #-genera nil
 	  :end-of-line-action :allow
 	  :end-of-page-action :allow
 	  :text-style +info-text-style+
@@ -448,7 +460,7 @@
    
    (coordinates :application
 		:label "Map Coordinates"
-		:textcursor nil
+		#-genera :textcursor #-genera nil
 		:end-of-line-action :allow
 		:end-of-page-action :allow
 		:text-style +info-text-style+
@@ -480,18 +492,23 @@
            :displayer ,#'(lambda (frame stream)
                            (declare (ignore frame))
                            (multiple-value-bind (object ptype changed)
-                               (accept 'completion
+                               (accept #-genera 'completion
+                                       #+genera `(completion ,(kinds-of-maps))
                                        :query-identifier 'kind-of-map
                                        :prompt nil
                                        :prompt-mode :raw
-                                       :stream stream 
+                                       :stream stream
                                        :default *kind-of-map*
-                                       :view `(option-pane-view :items
+                                       :view
+                                       #-genera
+                                       `(option-pane-view :items
                                                                 ,(reverse
-                                                                  (remove-if-not (lambda (x) (search "MIDELORA" x)) 
+                                                                  (remove-if-not (lambda (x) (search "MIDELORA" x))
                                                                                 (mapcar #'class-name
                                                                                         (clos:class-direct-subclasses
-                                                                                         (find-class 'final-class))) :key #'symbol-name))))
+                                                                                         (find-class 'final-class))) :key #'symbol-name)))
+                                       ;; Genera: no option menus; each kind is a word to click.
+                                       #+genera +textual-dialog-view+)
                              (declare (ignore ptype))	    
                              (when changed (setf *kind-of-map* object))))))
    
@@ -516,6 +533,7 @@
   
   (:layouts
    (:default
+    #-genera
     (vertically ()	 
       #+(or allegro lispworks) (outl buttons)
       #-(or allegro lispworks) (outl buttons)
@@ -579,7 +597,36 @@
       #+allegro
       pointer-documentation-pane
       #+mcl
-      (outl pointer-documentation-pane)))))
+      (outl pointer-documentation-pane))
+    ;; Genera: fractions only, and Genera's own mouse line instead of the
+    ;; pointer documentation pane.
+    #+genera
+    (vertically ()
+      buttons
+      (horizontally ()
+        (1/4 (outlining () os-selector))
+        (2/4 (vertically ()
+               (outlining ()
+                 (labelling (:label "Current Range")
+                   display))
+               (horizontally ()
+                 (1/7 button-undo)
+                 (1/7 button-unhighlight)
+                 (1/7 button-clear)
+                 (1/7 button-reset)
+                 (1/7 button-redraw)
+                 (1/7 button-delete)
+                 (1/7 button-infos))))
+        ;; TYPE keeps its own height: a pane of fixed height as a fraction
+        ;; makes the column at least that height divided by the fraction.
+        (1/4 (vertically ()
+               type
+               (1/7 coordinates)
+               (3/7 (outlining ()
+                      (labelling (:label "Map Overview")
+                        overview)))
+               (3/7 infos))))
+      command))))
 
 
 ;;;
@@ -936,7 +983,7 @@
       (let* ((stream (get-frame-pane map-viewer-frame 'display))
 	     (os-number
 	      (accepting-values (stream :own-window t :label "Lookup OS Key:")
-		(accept 'integer :stream stream :view 'gadget-dialog-view))))
+		(accept 'integer :stream stream :view #-genera 'gadget-dialog-view #+genera +textual-dialog-view+))))
 	(window-clear *standard-output*)
 	(terpri)
 	(format t "  ~A~%" 
@@ -1366,6 +1413,49 @@
                       overview-pattern
                       0 0)
 	(show-current-map-range)))))
+
+;;; Genera: DRAW-PIXMAP* draws nothing on Genera's CLIM port, so the pixmap is
+;;; copied with CLIM-USER::GENERA-DRAW-PIXMAP (genera-patches.lisp).  The pixmap
+;;; and the overview transformation are made again when the pane's size no
+;;; longer matches them: the pane can still be wider than its final size when
+;;; the map is loaded.  (From the Genera port of VISCO.)
+
+#+genera
+(defmethod draw-overview ((frame map-viewer) stream)
+  (with-slots (overview-pattern overview-transformation map) frame
+    (when map
+      (multiple-value-bind (viewport-width viewport-height)
+	  (bounding-rectangle-size (bounding-rectangle (window-viewport stream)))
+	(let ((width (round viewport-width))
+	      (height (round viewport-height)))
+	  (when (and overview-pattern
+		     (not (and (= (pixmap-width overview-pattern) width)
+			       (= (pixmap-height overview-pattern) height))))
+	    (deallocate-pixmap overview-pattern)
+	    (setf overview-pattern nil))
+	  (unless overview-pattern
+	    (recalculate-transformation stream :force t)
+	    (setf overview-pattern
+	          (with-output-to-pixmap (pixmap-stream (sheet-medium stream)
+						        :width width
+						        :height height)
+                    (draw-rectangle* pixmap-stream 0 0 width height :ink +white+)
+		    (with-drawing-options (pixmap-stream
+					   :transformation overview-transformation)
+		      (with-pretty-map-output
+                        (let ((*draw-overview* t))
+                          (dolist (obj (elements (spatial-index map)))
+                            (when (primary-p obj)
+                              (draw obj pixmap-stream)))))))))
+	  (clim-user::genera-draw-pixmap stream overview-pattern 0 0)
+	  (show-current-map-range))))))
+
+;;; Genera: put the overview pixmap back after the pane is repainted.
+
+#+genera
+(defmethod handle-repaint :around ((pane overview-pane) region)
+  (call-next-method)
+  (clim-user::genera-repaint-pixmap pane region))
 
 ;;;
 ;;;
@@ -2243,6 +2333,8 @@
     (setf (clim:text-style-mapping port 
 				   +map-viewer-text-style+)
           "-*-lucida-medium-r-normal-*-12-*-*-*-*-*-*-*")
+    #+genera
+    (clim-user::complete-genera-text-style-mappings port)
 
     (when (or force (null *map-viewer-frame*))
       (unless left
@@ -2284,7 +2376,16 @@
 	   #'(lambda ()
 	       (run-frame-top-level *map-viewer-frame*)))
 	(run-frame-top-level *map-viewer-frame*))
-      
+      #+genera
+      (if process
+	  (process:make-process
+	   "Map Viewer"
+	   :regular-pdl-size 300000           ; set Stack Size!
+	   :absolute-control-stack-limit 2000000
+	   :initial-function
+	   #'(lambda ()
+	       (run-frame-top-level *map-viewer-frame*)))
+	(run-frame-top-level *map-viewer-frame*))
 
       *map-viewer-frame*)))
 

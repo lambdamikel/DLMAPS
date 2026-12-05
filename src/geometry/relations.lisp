@@ -582,7 +582,12 @@
                         (otherwise (ensure-list x))))
                   (ensure-list rel)))))
 
-(let ((tools::*use-memoization* t))
+;;; Genera: its COMPILE-FILE evaluates a top-level LET that binds variables
+;;; at load time, with the interpreter, so a function defined in it would be
+;;; interpreted; with no bindings the LET is compiled.  The binding has no
+;;; effect on the function (DEFUN-MEMO doesn't look at the variable).
+
+(let (#-:genera (tools::*use-memoization* t))
   (defun-memo calculate-rcc-relation (a b)
     ((a b))
   ;;; zusätzlich erweitert um "borders/bordered-by"

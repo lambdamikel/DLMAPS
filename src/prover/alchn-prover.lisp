@@ -58,7 +58,9 @@
                          (:negative 
                           (perform (simple-at-least-expansion)
                             (:positive 
-                             (next-round))
+                             (if clashes
+                                 (handle-clashes)
+                               (next-round)))
                             (:negative
                              (perform (make-models-for-old-nodes)
                                (:body 
@@ -119,7 +121,9 @@
                       (:negative 
                        (perform (simple-at-least-expansion)
                          (:positive 
-                          (next-round))
+                          (if clashes
+                              (handle-clashes)
+                            (next-round)))
                          (:negative
                           (perform (pop-active-nodes-heap)
                             (:positive

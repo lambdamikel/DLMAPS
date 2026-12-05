@@ -469,7 +469,7 @@
     nodes))
 
 
-(timed-defmethod get-edges ((abox abox) &rest args &key (satisfying #'yes))
+(timed-defmethod get-edges ((abox abox) &rest args &key (satisfying #'yes) &allow-other-keys)
   (declare (ignorable args))
   (let ((edges nil))
     (loop-over-abox-edges (edge abox :satisfying satisfying)

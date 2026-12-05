@@ -6,7 +6,7 @@
 ;;;
 ;;;
 
-(defstruct (node-model (:type list :constructor :auto))
+(defstruct (node-model (:type list))
   all-expanded
   atoms
   successors
@@ -14,7 +14,7 @@
   alls 
   at-mosts)
 
-(defstruct (role-profile (:type list :constructor :auto))
+(defstruct (role-profile (:type list))
   role 
   counter
   models)

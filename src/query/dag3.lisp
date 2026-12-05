@@ -326,7 +326,12 @@
 ;;;
 
 
-#+(and :clim :lispworks)
+;;; Genera: only this file defines the DAG browser (tools/dag3.lisp, loaded
+;;; first, keeps it LispWorks-only).  A CLIM frame defined again from another
+;;; file kept its GENERATE-PANES method in the method list but didn't use it:
+;;; the frame got no panes, and ENABLE-FRAME failed in MOVE-SHEET on NIL.
+
+#+(and :clim (or :lispworks :genera))
 (progn 
 
   (defmethod make-postscript-file ((dag dag) filename)
@@ -370,6 +375,11 @@
                     :displayer ,#'(lambda (frame stream)
                                     (accept-options frame stream)))))
 
+    ;; Genera: the options are words to click (see ACCEPT-OPTIONS), which
+    ;; the commands of ACCEPT-VALUES-PANE make clickable.
+    #+:genera
+    (:command-table (dag-browser :inherit-from (accept-values-pane
+                                                global-command-table)))
     (:layouts
      (:defaults
       (vertically () 
@@ -387,7 +397,8 @@
             (multiple-value-bind (object)
                 (accept 'clim:boolean
                         :prompt "Show Top"
-                        :prompt-mode :raw
+                        ;; Genera: text, not a check box; :NORMAL adds the colon.
+                        :prompt-mode #-:genera :raw #+:genera :normal
                         :stream stream 
                         :default show-top-p)
               (setf show-top-p object)))
@@ -396,28 +407,33 @@
             (multiple-value-bind (object)
                 (accept 'clim:boolean
                         :prompt "Show Bottom"
-                        :prompt-mode :raw
+                        ;; Genera: text, not a check box; :NORMAL adds the colon.
+                        :prompt-mode #-:genera :raw #+:genera :normal
                         :stream stream 
                         :default show-bottom-p)
               (setf show-bottom-p object)))
 
           (formatting-cell (stream)
+            ;; Genera's CLIM has no option menus: each choice is a word to click.
             (multiple-value-bind (object)
-                (accept 'completion
+                (accept #-:genera 'completion #+:genera '(completion (:down :right))
                         :prompt "Orientation"
                         :stream stream 
                         :default orientation
-                        :view `(option-pane-view :items (:down :right)))
+                        :view #-:genera `(option-pane-view :items (:down :right))
+                              #+:genera +textual-dialog-view+)
               (setf orientation object)))
 
           
           (formatting-cell (stream)
             (multiple-value-bind (object)
-                (accept 'completion
+                (accept #-:genera 'completion
+                        #+:genera '(completion (:tree :directed-acyclic-graph))
                         :prompt "Graph Type"
                         :stream stream 
                         :default graph-type
-                        :view `(option-pane-view :items (:tree :directed-acyclic-graph)))
+                        :view #-:genera `(option-pane-view :items (:tree :directed-acyclic-graph))
+                              #+:genera +textual-dialog-view+)
               (setf graph-type object)))))))
 
   ;;;
@@ -691,6 +707,25 @@
        (mp:process-run-function
         "DAG Browser"
         '(:size 250000)
+        #'(lambda ()
+            (run-frame-top-level dag-browser)))))
+    #+(and :clim :genera)
+    (:graphically
+     (let ((dag-browser
+            (apply #'make-application-frame type
+                   :pretty-name (dag-name dag)
+                   :dag dag
+                   :left 100
+                   :top 100
+                   :width 800
+                   :height 600
+                   :allow-other-keys t 
+                   args)))
+       (process:make-process
+        "DAG Browser"
+        :regular-pdl-size 300000
+        :absolute-control-stack-limit 2000000
+        :initial-function
         #'(lambda ()
             (run-frame-top-level dag-browser)))))
     (:textually 

@@ -8,7 +8,7 @@
 
 (defvar *node*)
 
-(defconstant +qbox-browser-text-style+
+(#+genera defparameter #-genera defconstant +qbox-browser-text-style+
   (make-text-style
    :sans-serif :roman :small))
 

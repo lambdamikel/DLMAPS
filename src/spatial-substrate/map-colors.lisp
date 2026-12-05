@@ -6,37 +6,37 @@
 ;;;
 ;;;
 
-(defconstant +red1+ (make-rgb-color 0.5 0 0))
-(defconstant +red2+ (make-rgb-color 0.7 0 0))
-(defconstant +red3+ (make-rgb-color 1 0 0))
+(#+genera defparameter #-genera defconstant +red1+ (make-rgb-color 0.5 0 0))
+(#+genera defparameter #-genera defconstant +red2+ (make-rgb-color 0.7 0 0))
+(#+genera defparameter #-genera defconstant +red3+ (make-rgb-color 1 0 0))
 
-(defconstant +green1+ (make-rgb-color 0 0.5 0))
-(defconstant +green2+ (make-rgb-color 0 0.7 0))
-(defconstant +green3+ (make-rgb-color 0 0.85 0 ))
-(defconstant +green4+ (make-rgb-color 0 1 0 ))
-
-
-(defconstant +yellow1+ (make-rgb-color 0.5 0.5 0))
-(defconstant +yellow2+ (make-rgb-color 0.7 0.7 0))
-(defconstant +yellow3+ (make-rgb-color 0.8 0.8 0))
-(defconstant +yellow4+ (make-rgb-color 0.9 0.9 0))
-(defconstant +yellow5+ (make-rgb-color 1.0 1.0 0))
+(#+genera defparameter #-genera defconstant +green1+ (make-rgb-color 0 0.5 0))
+(#+genera defparameter #-genera defconstant +green2+ (make-rgb-color 0 0.7 0))
+(#+genera defparameter #-genera defconstant +green3+ (make-rgb-color 0 0.85 0 ))
+(#+genera defparameter #-genera defconstant +green4+ (make-rgb-color 0 1 0 ))
 
 
+(#+genera defparameter #-genera defconstant +yellow1+ (make-rgb-color 0.5 0.5 0))
+(#+genera defparameter #-genera defconstant +yellow2+ (make-rgb-color 0.7 0.7 0))
+(#+genera defparameter #-genera defconstant +yellow3+ (make-rgb-color 0.8 0.8 0))
+(#+genera defparameter #-genera defconstant +yellow4+ (make-rgb-color 0.9 0.9 0))
+(#+genera defparameter #-genera defconstant +yellow5+ (make-rgb-color 1.0 1.0 0))
 
-(defconstant +blue1+ (make-rgb-color 0 0 0.5))
-(defconstant +blue2+ (make-rgb-color 0 0 0.7))
-(defconstant +blue3+ (make-rgb-color 0 0 1))
 
-(defconstant +gray1+ (make-rgb-color 0.4 0.4 0.4))
-(defconstant +gray2+ (make-rgb-color 0.6 0.6 0.6))
-(defconstant +gray3+ (make-rgb-color 0.8 0.8 0.8))
-(defconstant +gray4+ (make-rgb-color 0.9 0.9 0.9))
-(defconstant +gray5+ (make-rgb-color 0.3 0.3 0.3))
 
-(defconstant +brown1+ (make-rgb-color 0.8 0.5 0.5))
-(defconstant +brown2+ (make-rgb-color 0.9 0.7 0.7))
-(defconstant +brown3+ (make-rgb-color 0.6 0.5 0.4))
+(#+genera defparameter #-genera defconstant +blue1+ (make-rgb-color 0 0 0.5))
+(#+genera defparameter #-genera defconstant +blue2+ (make-rgb-color 0 0 0.7))
+(#+genera defparameter #-genera defconstant +blue3+ (make-rgb-color 0 0 1))
+
+(#+genera defparameter #-genera defconstant +gray1+ (make-rgb-color 0.4 0.4 0.4))
+(#+genera defparameter #-genera defconstant +gray2+ (make-rgb-color 0.6 0.6 0.6))
+(#+genera defparameter #-genera defconstant +gray3+ (make-rgb-color 0.8 0.8 0.8))
+(#+genera defparameter #-genera defconstant +gray4+ (make-rgb-color 0.9 0.9 0.9))
+(#+genera defparameter #-genera defconstant +gray5+ (make-rgb-color 0.3 0.3 0.3))
+
+(#+genera defparameter #-genera defconstant +brown1+ (make-rgb-color 0.8 0.5 0.5))
+(#+genera defparameter #-genera defconstant +brown2+ (make-rgb-color 0.9 0.7 0.7))
+(#+genera defparameter #-genera defconstant +brown3+ (make-rgb-color 0.6 0.5 0.4))
 
 ;;;
 ;;;

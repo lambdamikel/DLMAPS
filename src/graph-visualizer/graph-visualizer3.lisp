@@ -1,4 +1,4 @@
-;;;; -*- Mode: LISP; Syntax: Common-Lisp; Package: GRAPH -*-
+;;;; -*- Mode: LISP; Syntax: ANSI-Common-Lisp; Package: GRAPH -*-
 
 (in-package graph)
 
@@ -31,7 +31,7 @@
 
 |#
 
-(defconstant +text-style+
+(#+genera defparameter #-genera defconstant +text-style+
   (make-text-style nil
                    :bold
                    :very-large))
@@ -39,7 +39,7 @@
 
 
 
-(defconstant +button-text-style+
+(#+genera defparameter #-genera defconstant +button-text-style+
   (make-text-style :sans-serif
                    :roman
                    :very-small))
@@ -56,17 +56,18 @@
 ;;;
 ;;;
 
-(defconstant +node-body-color+ +blue+)
+(#+genera defparameter #-genera defconstant +node-body-color+ +blue+)
 
-(defconstant +node-contur-color+ +blue+)
+(#+genera defparameter #-genera defconstant +node-contur-color+ +blue+)
 
-(defconstant +edge-color+ +black+)
+(#+genera defparameter #-genera defconstant +edge-color+ +black+)
 
-(defconstant +node-text-color+ +black+)
+(#+genera defparameter #-genera defconstant +node-text-color+ +black+)
 
-(defconstant +edge-text-color+ +black+)
+(#+genera defparameter #-genera defconstant +edge-text-color+ +black+)
 
-(defconstant +node-colors+
+;;; Genera: its compiler loops forever on a constant that is a circular list.
+(#+genera defparameter #-genera defconstant +node-colors+
   (make-cyclic
    (mapcar #'(lambda (rgb)
                (make-rgb-color (first rgb)
@@ -101,7 +102,7 @@
              (.1 .1 .1)))))
 
 
-(defconstant +edge-colors+ +node-colors+)
+(#+genera defparameter #-genera defconstant +edge-colors+ +node-colors+)
 
 (defmethod color :around ((node node))
   (let ((kind (kind node)))
@@ -570,7 +571,10 @@
 (defmethod item-pos ((node node))
   (get-node-position (in-graph node) node))
 
-(defmethod draw-graph ((graph graph) (stream stream) (kind-of-graph (eql 'chain))
+(defmethod draw-graph ((graph graph)
+                       ;; Genera: STREAM is a type there, but not a class.
+                       (stream #-genera stream #+genera t)
+                       (kind-of-graph (eql 'chain))
                        &key
                        show-nodes-p
                        show-edges-p
@@ -742,7 +746,10 @@
       (draw-graph-visualizer frame ps-stream
                              (get-frame-pane frame 'display)))))
 
-(defmethod draw-graph ((graph graph) (stream stream) (kind-of-graph (eql 'polygon))
+(defmethod draw-graph ((graph graph)
+                       ;; Genera: STREAM is a type there, but not a class.
+                       (stream #-genera stream #+genera t)
+                       (kind-of-graph (eql 'polygon))
                        &key
                        show-nodes-p
                        show-edges-p
@@ -1286,7 +1293,7 @@
 ;;;
 ;;;
 
-(defmethod info ((graph simple-graph) &key)
+(defmethod info ((graph simple-graph) &key &allow-other-keys)
   (format nil "Id: ~A Nodes: ~A, Edges: ~A"
           (id graph)
           (no-of-nodes graph)

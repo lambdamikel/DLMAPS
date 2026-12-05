@@ -403,10 +403,10 @@
 (defmacro my-read (stream)
   #+:allegro
   `(read ,stream)
-  #+(or mcl lispworks)
+  #+(or mcl lispworks genera)
   `(read-from-string (read-line ,stream)))
 
-#+(or allegro lispworks)
+#+(or allegro lispworks genera)
 (defun circle-subseq (list from to)
   (let* ((copy (copy-list list)))
     (setf (rest (last copy)) copy)
@@ -467,7 +467,7 @@
     (nsubstitute (first subs) (second subs) string))
   string)
 
-#+:mcl
+#+(or :mcl :genera)
 (defun recode-german-characters (string)
   string)
 
@@ -819,6 +819,22 @@
    "Process"
    '(:size 250000)
    fn))
+
+;;; nRQL's parser prints every query it parses (FORMAT T).  On Allegro and
+;;; LispWorks that goes to the console; a Genera process without a window
+;;; types into a background window that pops up over the screen with every
+;;; query.  So the query process discards its standard output (errors still
+;;; go to the debugger).
+
+#+:genera
+(defun run (fn)
+  (process:make-process "Process"
+                        :regular-pdl-size 300000
+                        :absolute-control-stack-limit 2000000
+                        :initial-function
+                        #'(lambda ()
+                            (let ((*standard-output* (make-broadcast-stream)))
+                              (funcall fn)))))
 
 #+:lispworks 
 (defun kill (&optional name)

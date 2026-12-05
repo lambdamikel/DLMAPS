@@ -2,7 +2,7 @@
 
 (in-package :THEMATIC-SUBSTRATE)
 
-(defconstant +secret-marker+ (gensym))
+(#+genera defparameter #-genera defconstant +secret-marker+ (gensym))
 
 (defparameter *non-determinism-p* nil)
 

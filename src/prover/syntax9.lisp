@@ -1069,7 +1069,7 @@
           (remove-duplicates 
            (cons (if (is-top-concept-p (qualification concept))
                      'unqualified-at-least
-                   'at-least)
+                   'qualified-at-least)
                  (constructors (qualification concept)))))))
 
 (defmethod initialize-instance :after ((concept at-most-concept) &rest initargs &key dont-initialize-p)
@@ -1081,7 +1081,7 @@
           (remove-duplicates 
            (cons (if (is-top-concept-p (qualification concept))
                      'unqualified-at-most                    
-                   'at-most)
+                   'qualified-at-most)
                  (constructors (qualification concept)))))))
 
 ;;;
@@ -1551,6 +1551,10 @@
                (make-top-concept))
               ((zerop (1- n))
                (make-some-concept role qualification))
+              ((not (is-top-concept-p qualification))
+               ;;; MiDeLoRa has N, but not Q: no prover handles qualified
+               ;;; number restrictions, so they don't get in.
+               (to-be-implemented 'qualified-number-restrictions))
               (t 
                (let ((concept
                       (or (find-at-least-concept n role qualification)
@@ -1575,6 +1579,10 @@
              (typep qualification 'concept))
         (cond ((zerop n)
                (make-all-concept role (get-negated-concept qualification)))
+              ((not (is-top-concept-p qualification))
+               ;;; MiDeLoRa has N, but not Q: no prover handles qualified
+               ;;; number restrictions, so they don't get in.
+               (to-be-implemented 'qualified-number-restrictions))
               (t 
                (let ((concept
                       (or (find-at-most-concept n role qualification)
@@ -2022,8 +2030,21 @@
 
   (prepare (concept-store concept) +dl+)
   
-  (when recompute-p ; wichtig
-    (compute-language (concept-store concept)))
+  (when (or recompute-p ; wichtig
+
+            ;;; A concept parsed with a protected store (sat?, subsumes?, ...)
+            ;;; doesn't invalidate the store, so the language computed when the
+            ;;; store was prepared stays.  If the concept brings constructors
+            ;;; the store hasn't seen yet (e.g., the first AT-MOST), the
+            ;;; language must grow, else the prover of a smaller language runs
+            ;;; (ALCH ignores number restrictions).  Recompute the language,
+            ;;; but keep the caches.
+
+            (set-difference (constructors concept)
+                            (constructors (concept-store concept))))
+
+    (with-concept-store ((concept-store concept))
+      (compute-language (concept-store concept))))
 
   (slot-value (concept-store concept) 'language))
 

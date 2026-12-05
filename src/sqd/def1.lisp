@@ -43,7 +43,13 @@ Faelle:
 	   ("*"))
 
 
-(let (?st)
+;;; Genera: its COMPILE-FILE evaluates a top-level LET that binds variables
+;;; at load time, with the interpreter, so the rule's function would be
+;;; interpreted (and the map reader very slow).  The outer ?ST is never
+;;; assigned (the rule binds ?ST itself when ST= is there), so it is NIL;
+;;; a symbol macro gives the same, and a top-level SYMBOL-MACROLET is compiled.
+
+(#-:genera let #+:genera symbol-macrolet (#-:genera ?st #+:genera (?st nil))
   (datensatz ds-kopf
 	     ("ETYP=" (?etyp (progn  
 			       (setf flag nil)                                
@@ -107,7 +113,9 @@ Faelle:
 	   ((?nam))
 	   (((setf *?nam* ?nam))))
 
-(let (?os2)
+;;; Genera: see DS-KOPF.
+
+(#-:genera let #+:genera symbol-macrolet (#-:genera ?os2 #+:genera (?os2 nil))
   (datensatz ds-os
 	     ("OS" ((setf flag nil)))
 	     ((?os (progn

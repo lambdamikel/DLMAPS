@@ -10,12 +10,12 @@
 
 (defconstant +offset-radius+ 100)
 
-(defconstant +light-blue+ (make-rgb-color 0.5 0.5 1))
+(#+genera defparameter #-genera defconstant +light-blue+ (make-rgb-color 0.5 0.5 1))
 
-(defconstant +inspector-text-style+ 
+(#+genera defparameter #-genera defconstant +inspector-text-style+ 
   (make-text-style :sans-serif :bold :large))  
 
-(defconstant +inspector-interactor-text-style+
+(#+genera defparameter #-genera defconstant +inspector-interactor-text-style+
   (make-text-style :sans-serif :bold :normal))
 
 ;;;
@@ -143,7 +143,7 @@
 		  "Query Results"
 		  :initial-cursor-visibility :inactive
 		  :display-after-commands nil
-		  :textcusor nil
+		  #-genera :textcusor #-genera nil
 		  :scroll-bars nil
 		  :display-function #'draw-query-results)
    
@@ -151,7 +151,7 @@
           :label "Infos"
           :text-style +inspector-text-style+
           :scroll-bars :both
-          :textcursor nil
+          #-genera :textcursor #-genera nil
           :initial-cursor-visibility :inactive
           :end-of-line-action :allow
           :end-of-page-action :follow)
@@ -160,7 +160,7 @@
 		 :label nil
 		 :borders nil
 		 :scroll-bars nil
-		 :textcursor nil
+		 #-genera :textcursor #-genera nil
 		 :initial-cursor-visibility :inactive)
 
 
@@ -248,7 +248,7 @@
 	    :label nil
 	    :borders nil
 	    :scroll-bars nil
-	    :textcursor nil
+	    #-genera :textcursor #-genera nil
 	    :initial-cursor-visibility :inactive
 	    :display-function #'show-page-nr))
   (:layouts
@@ -348,9 +348,18 @@
               :pretty-name "Inspector"))
 
       (setf *inspector-process* 
+	    #-genera
 	    (mp:process-run-function
 	     "Result Inspector"
              nil
+	     #'(lambda ()
+	         (run-frame-top-level *result-inspector-frame*)))
+	    #+genera
+	    (process:make-process
+	     "Result Inspector"
+	     :regular-pdl-size 300000
+	     :absolute-control-stack-limit 2000000
+	     :initial-function
 	     #'(lambda ()
 	         (run-frame-top-level *result-inspector-frame*))))
 

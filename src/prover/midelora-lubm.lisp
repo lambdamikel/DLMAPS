@@ -3,6 +3,8 @@
 (in-package :PROVER)
 
 
+;;; Genera: dlmaps-genera-sysdcl.lisp defines the host DISS.
+#-:genera
 (setf (logical-pathname-translations "diss")
       '(("lubm;**;*.*.*" "~/diss/kap7/LUBM/**/*.*")
         ("benchmark-results;**;*.*.*" "~/diss/kap7/benchmark-results/**/*.*")))

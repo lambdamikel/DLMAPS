@@ -985,7 +985,7 @@
   (:enumerator
    (:runtime 
     (continuation &rest args &key &allow-other-keys)
-    (with-slots (negated-p substrate substrate) query    
+    (with-slots (negated-p substrate) query    
       (if negated-p
           (loop-over-nodes (substrate var info)
             (unless (implies-p (node-info-type info) query)
@@ -1079,7 +1079,7 @@
   (:enumerator
    (:runtime 
     (continuation &rest args &key &allow-other-keys)
-    (with-slots (negated-p substrate substrate) query    
+    (with-slots (negated-p substrate) query    
       (loop-over-nodes (substrate var)
         (let ((succ 
                (catch 'found

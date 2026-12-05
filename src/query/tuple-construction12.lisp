@@ -72,9 +72,9 @@
 
 
 (defmethod construct-result-tuple ((query query))
+  ;; SUBSTRATE was named twice (see QUERY-FN in compiler44.lisp).
   (with-slots (parser substrate 
-                      rule-con-pattern answer-pattern 
-                      substrate) query
+                      rule-con-pattern answer-pattern) query
     (with-slots (new-inds-hash racer-package) substrate
 
       (let ((undefined-p nil))
